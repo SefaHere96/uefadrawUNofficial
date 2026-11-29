@@ -442,7 +442,7 @@
 
         #snow-map {
             width: 100%;
-            height: 320px;
+            height: 330px;
             border-radius: 20px;
             border: 1px solid var(--card-inner-border);
             overflow: hidden;
@@ -451,17 +451,16 @@
         }
 
         body:not(.light-theme) .leaflet-tile-pane {
-            filter: brightness(0.72) contrast(1.1) saturate(0.65);
+            filter: brightness(0.68) contrast(1.15) saturate(0.55) hue-rotate(185deg) invert(0.92);
         }
 
         .precip-cluster-badge {
             display: inline-flex;
-            flex-direction: column;
             align-items: center;
-            gap: 2px;
-            padding: 3px 7px;
-            border-radius: 12px;
-            font-size: 10px;
+            gap: 4px;
+            padding: 2px 6px;
+            border-radius: 999px;
+            font-size: 9.5px;
             font-weight: 800;
             white-space: nowrap;
             transform: translate(-50%, -50%);
@@ -472,34 +471,28 @@
             background: rgba(224, 242, 254, 0.95);
             color: #0369a1;
             border: 1.5px solid #0284c7;
-            box-shadow: 0 0 14px rgba(56, 189, 248, 0.85);
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.75);
         }
 
         .precip-cluster-badge.rain-badge {
             background: rgba(219, 234, 254, 0.95);
             color: #1d4ed8;
             border: 1.5px solid #2563eb;
-            box-shadow: 0 0 14px rgba(59, 130, 246, 0.8);
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.7);
         }
 
         .precip-icons-row {
-            display: flex;
+            display: inline-flex;
             align-items: center;
-            justify-content: center;
-            gap: 2px;
-            font-size: 11px;
-        }
-
-        .precip-city-label {
+            gap: 1.5px;
             font-size: 9.5px;
-            line-height: 1.05;
         }
 
         .nosnow-marker-dot {
-            width: 9px;
-            height: 9px;
+            width: 8px;
+            height: 8px;
             border-radius: 50%;
-            background: rgba(148, 163, 184, 0.82);
+            background: rgba(148, 163, 184, 0.8);
             border: 1.5px solid rgba(255, 255, 255, 0.7);
             transform: translate(-50%, -50%);
         }
@@ -583,7 +576,7 @@
             <div class="city-header">
                 <div class="city-title">
                     <h1 id="selected-city">İstanbul</h1>
-                    <p id="selected-date-label"><i class="fa-solid fa-location-dot" style="color:var(--primary); margin-right:4px;"></i> Canlı Meteorolojik İstasyon • Bugün</p>
+                    <p id="selected-date-label"><i class="fa-solid fa-location-dot" style="color:var(--primary); margin-right:4px;"></i> Seçili Gün: <b>Bugün</b></p>
                 </div>
                 <div class="current-temp-box">
                     <div class="current-temp" id="city-temp">--°C</div>
@@ -624,8 +617,8 @@
             <div class="map-header-row">
                 <div class="section-title" style="margin-bottom:0;"><i class="fa-solid fa-cloud-showers-heavy"></i> Türkiye Kar ve Yağmur Haritası</div>
                 <div class="map-legend">
-                    <span class="legend-item"><i class="fa-solid fa-snowflake" style="color:#38bdf8;"></i> Kar (Yoğunluğa Göre)</span>
-                    <span class="legend-item"><i class="fa-solid fa-droplet" style="color:#3b82f6;"></i> Yağmur (Yoğunluğa Göre)</span>
+                    <span class="legend-item"><i class="fa-solid fa-snowflake" style="color:#38bdf8;"></i> Kar</span>
+                    <span class="legend-item"><i class="fa-solid fa-droplet" style="color:#3b82f6;"></i> Yağmur</span>
                     <span class="legend-item"><span class="nosnow-marker-dot" style="display:inline-block; transform:none;"></span> Yağış Yok</span>
                 </div>
             </div>
@@ -647,7 +640,7 @@
         let markersLayer = null;
 
         let currentCityName = "İstanbul";
-        let selectedDayIndex = 0; // 0..6 (7 günlük tahmin indeksi)
+        let selectedDayIndex = 0;
         let selectedCityWeatherData = null;
         let allCitiesDailyCache = null;
 
@@ -754,25 +747,18 @@
             return map[code] || {text: "Parçalı Bulutlu", icon: "fa-cloud", color: "#94a3b8"};
         }
 
-        // Yoğunluğa göre 1..5 arası ikon sayısı hesaplar
+        // Yoğunluğa göre 1..3 arası ikon sayısı hesaplar
         function getIntensityCount(amount, code, isSnow) {
             const val = typeof amount === "number" && !Number.isNaN(amount) ? amount : 0;
-            let count = 1;
-
             if (isSnow) {
-                if (val >= 15 || code === 75 || code === 86) count = 5;
-                else if (val >= 8 || code === 73) count = 4;
-                else if (val >= 4) count = 3;
-                else if (val >= 1 || code === 71 || code === 85) count = 2;
-                else count = 1;
+                if (val >= 10 || code === 75 || code === 86) return 3;
+                if (val >= 3 || code === 73) return 2;
+                return 1;
             } else {
-                if (val >= 20 || code === 65 || code === 82 || code === 99) count = 5;
-                else if (val >= 10 || code === 63 || code === 81 || code === 95) count = 4;
-                else if (val >= 5) count = 3;
-                else if (val >= 1.5 || code === 61 || code === 80) count = 2;
-                else count = 1;
+                if (val >= 12 || code === 65 || code === 82 || code === 99) return 3;
+                if (val >= 4 || code === 63 || code === 81 || code === 95) return 2;
+                return 1;
             }
-            return count;
         }
 
         function classifyPrecipitation(code, snowAmount, rainAmount, precipAmount) {
@@ -817,12 +803,8 @@
             if (baseTileLayer) {
                 mapInstance.removeLayer(baseTileLayer);
             }
-            const isLight = document.body.classList.contains('light-theme');
-            const tileUrl = isLight
-                ? 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'
-                : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
-            baseTileLayer = L.tileLayer(tileUrl, {
-                attribution: '&copy; OpenStreetMap &copy; CARTO',
+            baseTileLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+                attribution: '&copy; Esri',
                 maxZoom: 18
             }).addTo(mapInstance);
         }
@@ -899,6 +881,7 @@
 
             const cityNames = Object.keys(cities);
             const idx = selectedDayIndex;
+            const zoom = mapInstance.getZoom();
 
             cityNames.forEach((name, i) => {
                 const entry = allCitiesDailyCache[i];
@@ -919,11 +902,12 @@
                     const iconsHtml = Array.from({ length: precip.count })
                         .map(() => `<i class="fa-solid fa-snowflake"></i>`)
                         .join('');
+                    const labelPart = zoom >= 6 ? `<span>${name} ${maxTemp}°</span>` : '';
                     icon = L.divIcon({
                         className: '',
                         html: `<div class="precip-cluster-badge snow-badge">
                                    <div class="precip-icons-row">${iconsHtml}</div>
-                                   <div class="precip-city-label">${name} ${maxTemp}°</div>
+                                   ${labelPart}
                                </div>`,
                         iconSize: [0, 0]
                     });
@@ -931,11 +915,12 @@
                     const iconsHtml = Array.from({ length: precip.count })
                         .map(() => `<i class="fa-solid fa-droplet"></i>`)
                         .join('');
+                    const labelPart = zoom >= 6 ? `<span>${name} ${maxTemp}°</span>` : '';
                     icon = L.divIcon({
                         className: '',
                         html: `<div class="precip-cluster-badge rain-badge">
                                    <div class="precip-icons-row">${iconsHtml}</div>
-                                   <div class="precip-city-label">${name} ${maxTemp}°</div>
+                                   ${labelPart}
                                </div>`,
                         iconSize: [0, 0]
                     });
@@ -973,6 +958,7 @@
                 });
                 updateMapTiles();
                 markersLayer = L.layerGroup().addTo(mapInstance);
+                mapInstance.on('zoomend', renderAllCitiesMapMarkers);
             }
 
             if (allCitiesDailyCache) {
