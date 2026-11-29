@@ -114,6 +114,7 @@
             z-index: 1;
             opacity: 0.85;
             box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+            will-change: transform;
         }
 
         body.light-theme .snowflake {
@@ -451,7 +452,7 @@
         }
 
         body:not(.light-theme) .leaflet-tile-pane {
-            filter: brightness(0.68) contrast(1.15) saturate(0.55) hue-rotate(185deg) invert(0.92);
+            filter: brightness(0.75) contrast(1.1) saturate(0.7);
         }
 
         .precip-cluster-badge {
@@ -465,6 +466,14 @@
             white-space: nowrap;
             transform: translate(-50%, -50%);
             cursor: pointer;
+        }
+
+        .precip-city-text {
+            display: none;
+        }
+
+        #snow-map.map-show-labels .precip-city-text {
+            display: inline;
         }
 
         .precip-cluster-badge.snow-badge {
@@ -659,10 +668,9 @@
                 icon.classList.remove('fa-moon');
                 icon.classList.add('fa-sun');
             }
-            updateMapTiles();
         }
 
-        for (let i = 0; i < 35; i++) {
+        for (let i = 0; i < 24; i++) {
             const sf = document.createElement('div');
             sf.classList.add('snowflake');
             sf.style.left = (Math.random() * 120 + 10) + 'vw';
@@ -747,7 +755,6 @@
             return map[code] || {text: "Parçalı Bulutlu", icon: "fa-cloud", color: "#94a3b8"};
         }
 
-        // Yoğunluğa göre 1..3 arası ikon sayısı hesaplar
         function getIntensityCount(amount, code, isSnow) {
             const val = typeof amount === "number" && !Number.isNaN(amount) ? amount : 0;
             if (isSnow) {
@@ -798,15 +805,36 @@
             bar.innerHTML = html;
         }
 
-        function updateMapTiles() {
+        function syncZoomLabelClass() {
             if (!mapInstance) return;
-            if (baseTileLayer) {
-                mapInstance.removeLayer(baseTileLayer);
+            const mapEl = document.getElementById('snow-map');
+            if (mapInstance.getZoom() >= 6) {
+                mapEl.classList.add('map-show-labels');
+            } else {
+                mapEl.classList.remove('map-show-labels');
             }
-            baseTileLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-                attribution: '&copy; Esri',
-                maxZoom: 18
+        }
+
+        function initOpenStreetMap() {
+            if (mapInstance) return;
+            mapInstance = L.map('snow-map', {
+                center: [39.0, 35.0],
+                zoom: 5,
+                minZoom: 4,
+                maxZoom: 10,
+                preferCanvas: true
+            });
+
+            baseTileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap katkıcıları',
+                maxZoom: 18,
+                updateWhenIdle: true,
+                keepBuffer: 2
             }).addTo(mapInstance);
+
+            markersLayer = L.layerGroup().addTo(mapInstance);
+            syncZoomLabelClass();
+            mapInstance.on('zoomend', syncZoomLabelClass);
         }
 
         function renderCityDetailsForSelectedDay() {
@@ -881,7 +909,7 @@
 
             const cityNames = Object.keys(cities);
             const idx = selectedDayIndex;
-            const zoom = mapInstance.getZoom();
+            const dayLabelText = getDayLabel(idx).fullLabel;
 
             cityNames.forEach((name, i) => {
                 const entry = allCitiesDailyCache[i];
@@ -902,12 +930,11 @@
                     const iconsHtml = Array.from({ length: precip.count })
                         .map(() => `<i class="fa-solid fa-snowflake"></i>`)
                         .join('');
-                    const labelPart = zoom >= 6 ? `<span>${name} ${maxTemp}°</span>` : '';
                     icon = L.divIcon({
                         className: '',
                         html: `<div class="precip-cluster-badge snow-badge">
                                    <div class="precip-icons-row">${iconsHtml}</div>
-                                   ${labelPart}
+                                   <span class="precip-city-text">${name} ${maxTemp}°</span>
                                </div>`,
                         iconSize: [0, 0]
                     });
@@ -915,12 +942,11 @@
                     const iconsHtml = Array.from({ length: precip.count })
                         .map(() => `<i class="fa-solid fa-droplet"></i>`)
                         .join('');
-                    const labelPart = zoom >= 6 ? `<span>${name} ${maxTemp}°</span>` : '';
                     icon = L.divIcon({
                         className: '',
                         html: `<div class="precip-cluster-badge rain-badge">
                                    <div class="precip-icons-row">${iconsHtml}</div>
-                                   ${labelPart}
+                                   <span class="precip-city-text">${name} ${maxTemp}°</span>
                                </div>`,
                         iconSize: [0, 0]
                     });
@@ -934,7 +960,7 @@
 
                 const marker = L.marker([coord.lat, coord.lon], { icon })
                     .bindPopup(
-                        `<strong>${name}</strong> (${getDayLabel(idx).fullLabel})<br>` +
+                        `<strong>${name}</strong> (${dayLabelText})<br>` +
                         `${maxTemp}°C • ${desc}<br>` +
                         `Durum: <b>${precip.amountText}</b>`
                     );
@@ -949,17 +975,7 @@
         }
 
         async function loadAllCitiesPrecipData() {
-            if (!mapInstance) {
-                mapInstance = L.map('snow-map', {
-                    center: [39.0, 35.0],
-                    zoom: 5,
-                    minZoom: 4,
-                    maxZoom: 10
-                });
-                updateMapTiles();
-                markersLayer = L.layerGroup().addTo(mapInstance);
-                mapInstance.on('zoomend', renderAllCitiesMapMarkers);
-            }
+            initOpenStreetMap();
 
             if (allCitiesDailyCache) {
                 renderAllCitiesMapMarkers();
