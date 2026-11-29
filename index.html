@@ -9,45 +9,45 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>
         :root {
-            --bg-overlay: linear-gradient(rgba(8, 12, 24, 0.58), rgba(8, 12, 24, 0.88));
-            --header-bg: rgba(11, 19, 38, 0.55);
-            --glass-bg: rgba(11, 19, 38, 0.82);
+            --bg-overlay: linear-gradient(rgba(8, 12, 24, 0.62), rgba(8, 12, 24, 0.90));
+            --header-bg: rgba(11, 19, 38, 0.88);
+            --glass-bg: rgba(11, 19, 38, 0.90);
             --glass-border: rgba(255, 255, 255, 0.15);
-            --card-inner: rgba(255, 255, 255, 0.03);
-            --card-inner-border: rgba(255, 255, 255, 0.06);
-            --tab-bg: rgba(0, 0, 0, 0.32);
+            --card-inner: rgba(255, 255, 255, 0.035);
+            --card-inner-border: rgba(255, 255, 255, 0.07);
+            --tab-bg: rgba(0, 0, 0, 0.35);
             --input-bg: rgba(255, 255, 255, 0.08);
-            --suggestions-bg: rgba(11, 19, 38, 0.97);
+            --suggestions-bg: #0b1326;
             --primary: #38bdf8;
             --primary-text: #0b1326;
-            --primary-glow: rgba(56, 189, 248, 0.45);
+            --primary-glow: rgba(56, 189, 248, 0.4);
             --text-main: #ffffff;
             --text-secondary: #cbd5e1;
             --text-muted: #94a3b8;
-            --top-bar-bg: rgba(56, 189, 248, 0.15);
-            --shadow-color: rgba(0, 0, 0, 0.6);
+            --top-bar-bg: rgba(14, 30, 58, 0.92);
+            --shadow-color: rgba(0, 0, 0, 0.55);
             --root-bg: #080c18;
             --map-bg: #0f172a;
         }
 
         body.light-theme {
-            --bg-overlay: linear-gradient(rgba(241, 245, 249, 0.78), rgba(226, 232, 240, 0.90));
-            --header-bg: rgba(255, 255, 255, 0.72);
-            --glass-bg: rgba(255, 255, 255, 0.86);
+            --bg-overlay: linear-gradient(rgba(241, 245, 249, 0.82), rgba(226, 232, 240, 0.92));
+            --header-bg: rgba(255, 255, 255, 0.90);
+            --glass-bg: rgba(255, 255, 255, 0.92);
             --glass-border: rgba(15, 23, 42, 0.12);
-            --card-inner: rgba(15, 23, 42, 0.035);
+            --card-inner: rgba(15, 23, 42, 0.04);
             --card-inner-border: rgba(15, 23, 42, 0.08);
             --tab-bg: rgba(15, 23, 42, 0.07);
             --input-bg: rgba(15, 23, 42, 0.06);
-            --suggestions-bg: rgba(255, 255, 255, 0.98);
+            --suggestions-bg: #ffffff;
             --primary: #0284c7;
             --primary-text: #ffffff;
-            --primary-glow: rgba(2, 132, 199, 0.3);
+            --primary-glow: rgba(2, 132, 199, 0.25);
             --text-main: #0f172a;
             --text-secondary: #334155;
             --text-muted: #64748b;
-            --top-bar-bg: rgba(2, 132, 199, 0.12);
-            --shadow-color: rgba(15, 23, 42, 0.15);
+            --top-bar-bg: rgba(224, 242, 254, 0.92);
+            --shadow-color: rgba(15, 23, 42, 0.14);
             --root-bg: #e2e8f0;
             --map-bg: #e2e8f0;
         }
@@ -60,21 +60,30 @@
         }
 
         body {
-            background: var(--bg-overlay), url('https://i.imgur.com/ZKG3Nj8.png') no-repeat center center fixed;
-            background-size: cover;
+            background-color: var(--root-bg);
             color: var(--text-main);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             overflow-x: hidden;
-            transition: background 0.35s ease, color 0.25s ease;
             overscroll-behavior-y: none;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: var(--bg-overlay), url('https://i.imgur.com/ZKG3Nj8.png') no-repeat center center;
+            background-size: cover;
+            z-index: -2;
+            pointer-events: none;
+            transform: translateZ(0);
         }
 
         .top-notice {
             background: var(--top-bar-bg);
-            backdrop-filter: blur(8px);
             border-bottom: 1px solid var(--glass-border);
             text-align: center;
             padding: 7px 15px;
@@ -98,15 +107,14 @@
         }
 
         @keyframes pulse {
-            0% { transform: scale(0.96); opacity: 0.8; }
+            0%, 100% { transform: scale(0.96); opacity: 0.8; }
             50% { transform: scale(1.15); opacity: 1; }
-            100% { transform: scale(0.96); opacity: 0.8; }
         }
 
         .snowflake {
             position: fixed;
             top: -16px;
-            background: rgba(255, 255, 255, 0.85);
+            background: rgba(255, 255, 255, 0.75);
             border-radius: 50%;
             pointer-events: none;
             animation: snowfall linear infinite;
@@ -115,22 +123,22 @@
         }
 
         body.light-theme .snowflake {
-            background: rgba(2, 132, 199, 0.45);
+            background: rgba(2, 132, 199, 0.4);
         }
 
         @keyframes snowfall {
             0% { transform: translate3d(0, -16px, 0); }
-            50% { transform: translate3d(-55px, 52vh, 0); }
-            100% { transform: translate3d(-120px, 105vh, 0); }
+            50% { transform: translate3d(-45px, 50vh, 0); }
+            100% { transform: translate3d(-95px, 104vh, 0); }
         }
 
         @keyframes cardFadeIn {
-            0% { opacity: 0.75; transform: translate3d(0, 6px, 0); }
+            0% { opacity: 0.8; transform: translate3d(0, 5px, 0); }
             100% { opacity: 1; transform: translate3d(0, 0, 0); }
         }
 
         .weather-card.animate-change {
-            animation: cardFadeIn 0.25s ease-out forwards;
+            animation: cardFadeIn 0.22s ease-out forwards;
         }
 
         header {
@@ -139,7 +147,6 @@
             align-items: center;
             padding: 16px 32px;
             background: var(--header-bg);
-            backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--glass-border);
             z-index: 20;
             gap: 15px;
@@ -229,14 +236,13 @@
             color: var(--text-main);
             font-size: 0.92rem;
             outline: none;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            transition: border-color 0.2s ease;
         }
 
         .search-container input::placeholder { color: var(--text-muted); }
 
-        .search-container input:focus { 
-            border-color: var(--primary); 
-            box-shadow: 0 0 12px var(--primary-glow); 
+        .search-container input:focus {
+            border-color: var(--primary);
         }
 
         .search-container i {
@@ -280,7 +286,7 @@
             overflow-y: auto;
             display: none;
             z-index: 100;
-            box-shadow: 0 16px 32px var(--shadow-color);
+            box-shadow: 0 14px 28px var(--shadow-color);
         }
 
         #suggestions-list div {
@@ -304,14 +310,12 @@
 
         .weather-card {
             background: var(--glass-bg);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
             border: 1px solid var(--glass-border);
             border-radius: 32px;
             padding: 30px;
             width: 100%;
             max-width: 760px;
-            box-shadow: 0 24px 48px var(--shadow-color);
+            box-shadow: 0 20px 40px var(--shadow-color);
         }
 
         .city-risk-alerts {
@@ -411,9 +415,9 @@
             transition: background-color 0.2s ease, color 0.2s ease;
         }
 
-        .model-tab.active { 
-            background: var(--primary); 
-            color: var(--primary-text); 
+        .model-tab.active {
+            background: var(--primary);
+            color: var(--primary-text);
         }
 
         .model-content {
@@ -650,7 +654,7 @@
             .header-controls { width: 100%; flex-wrap: wrap; }
             .search-container { flex: 1; min-width: 150px; width: auto; }
             .tr-clock-badge { padding: 8px 11px; font-size: 0.76rem; }
-            .weather-card { padding: 20px 14px; border-radius: 24px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+            .weather-card { padding: 20px 14px; border-radius: 24px; }
             .city-header { padding: 16px; flex-direction: column; align-items: flex-start; gap: 12px; }
             .current-temp-box { text-align: left; width: 100%; display: flex; justify-content: space-between; align-items: center; }
             .city-title h1 { font-size: 1.6rem; }
@@ -835,18 +839,17 @@
             }
         }
 
-        const isMobileDevice = window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
-        const flakeCount = isMobileDevice ? 10 : 18;
+        const flakeCount = 10;
         const flakeFrag = document.createDocumentFragment();
         for (let i = 0; i < flakeCount; i++) {
             const sf = document.createElement('div');
             sf.classList.add('snowflake');
-            sf.style.left = (Math.random() * 115 + 5) + 'vw';
-            sf.style.top = -Math.random() * 25 + 'vh';
-            const size = (Math.random() * 3 + 1.5) + 'px';
+            sf.style.left = (Math.random() * 90 + 5) + 'vw';
+            sf.style.top = -Math.random() * 20 + 'vh';
+            const size = (Math.random() * 2.5 + 1.5) + 'px';
             sf.style.width = size;
             sf.style.height = size;
-            sf.style.animationDuration = (Math.random() * 6 + 5) + 's';
+            sf.style.animationDuration = (Math.random() * 6 + 6) + 's';
             sf.style.animationDelay = (Math.random() * 5) + 's';
             flakeFrag.appendChild(sf);
         }
@@ -1097,7 +1100,7 @@
                 attribution: '&copy; OpenStreetMap katkıcıları',
                 maxZoom: 18,
                 updateWhenIdle: true,
-                keepBuffer: 2
+                keepBuffer: 1
             }).addTo(mapInstance);
 
             markersLayer = L.layerGroup().addTo(mapInstance);
@@ -1296,7 +1299,7 @@
                 renderCityDetailsForSelectedDay();
 
                 if (mapInstance) {
-                    mapInstance.panTo([city.lat, city.lon], { animate: false });
+                    mapInstance.setView([city.lat, city.lon], mapInstance.getZoom(), { animate: false });
                 }
             } catch (e) {
                 document.getElementById('city-condition').innerText = "Veri alınamadı!";
