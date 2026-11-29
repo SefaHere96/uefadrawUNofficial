@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hava Cepte - Model Bazlı Hava Analizi</title>
+    <title>Hava Cepte Hava Durumu Sistemi - Model Bazlı Hava Analizi</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -155,18 +155,74 @@
             gap: 12px;
             text-decoration: none;
             color: var(--text-main);
+            letter-spacing: -0.4px;
+        }
+
+        .brand-text-wrap {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+
+        .brand-desktop {
             font-weight: 800;
-            font-size: 1.35rem;
-            letter-spacing: -0.5px;
+            font-size: 1.22rem;
+        }
+
+        .brand-mobile-wrap {
+            display: none;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .brand-mobile-title {
+            font-weight: 800;
+            font-size: 1.18rem;
+            line-height: 1.15;
+        }
+
+        .brand-mobile-sub {
+            font-weight: 400;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            opacity: 0.85;
+            letter-spacing: 0.2px;
+            margin-top: 2px;
         }
 
         .header-controls {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
         }
 
-        .search-container { position: relative; width: 270px; }
+        .tr-clock-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 14px;
+            border-radius: 30px;
+            background: var(--input-bg);
+            border: 1px solid var(--glass-border);
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-main);
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .tr-clock-badge i {
+            color: var(--primary);
+            font-size: 0.85rem;
+        }
+
+        .tr-clock-tag {
+            color: var(--primary);
+            font-weight: 800;
+            font-size: 0.72rem;
+        }
+
+        .search-container { position: relative; width: 250px; }
 
         .search-container input {
             width: 100%;
@@ -334,13 +390,45 @@
             border: 1px solid var(--card-inner-border);
             border-radius: 20px;
             padding: 20px;
-            margin-bottom: 26px;
+            margin-bottom: 22px;
         }
 
         .model-pane { display: none; }
         .model-pane.active { display: block; animation: cardTransition 0.3s ease; }
         .model-pane h3 { font-size: 1.02rem; color: var(--primary); margin-bottom: 8px; display: flex; align-items: center; gap: 9px; font-weight: 700; }
         .model-pane p { font-size: 0.92rem; line-height: 1.6; color: var(--text-secondary); }
+
+        .life-notes-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .life-note-card {
+            background: var(--card-inner);
+            border: 1px solid var(--card-inner-border);
+            border-radius: 18px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .life-note-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .life-note-text {
+            font-size: 0.84rem;
+            line-height: 1.45;
+            color: var(--text-secondary);
+        }
 
         .forecast-container {
             display: grid;
@@ -533,13 +621,17 @@
 
         @media (max-width: 640px) {
             header { flex-direction: column; padding: 14px 16px; gap: 12px; }
-            .header-controls { width: 100%; }
-            .search-container { flex: 1; width: auto; }
+            .brand-desktop { display: none; }
+            .brand-mobile-wrap { display: flex; }
+            .header-controls { width: 100%; flex-wrap: wrap; }
+            .search-container { flex: 1; min-width: 150px; width: auto; }
+            .tr-clock-badge { padding: 8px 11px; font-size: 0.76rem; }
             .weather-card { padding: 20px 14px; border-radius: 24px; }
             .city-header { padding: 16px; flex-direction: column; align-items: flex-start; gap: 12px; }
             .current-temp-box { text-align: left; width: 100%; display: flex; justify-content: space-between; align-items: center; }
             .city-title h1 { font-size: 1.6rem; }
             .current-temp { font-size: 2.4rem; }
+            .life-notes-grid { grid-template-columns: 1fr; }
             .forecast-container {
                 display: flex;
                 overflow-x: auto;
@@ -560,15 +652,26 @@
 
     <div class="top-notice">
         <span class="pulse-dot"></span>
-        <span>Sitemiz atmosferik verilerle otomatik olarak güncellenmektedir.</span>
+        <span>Sitemiz her an canlı olarak güncellenmektedir</span>
     </div>
 
     <header>
         <a href="https://www.instagram.com/havacepte/" target="_blank" class="logo-area">
-            <i class="fa-solid fa-cloud-sun-rain" style="color:var(--primary); font-size:1.6rem;"></i>
-            <span>Hava Cepte</span>
+            <i class="fa-solid fa-cloud-sun-rain" style="color:var(--primary); font-size:1.65rem;"></i>
+            <div class="brand-text-wrap">
+                <span class="brand-desktop">Hava Cepte Hava Durumu Sistemi</span>
+                <div class="brand-mobile-wrap">
+                    <span class="brand-mobile-title">Hava Cepte HDS</span>
+                    <span class="brand-mobile-sub">Hava Durumu Sistemi</span>
+                </div>
+            </div>
         </a>
         <div class="header-controls">
+            <div class="tr-clock-badge" title="Canlı Türkiye Saati (GMT+3)">
+                <i class="fa-regular fa-clock"></i>
+                <span class="tr-clock-tag">TR</span>
+                <span id="tr-live-clock">--:--:--</span>
+            </div>
             <div class="search-container">
                 <i class="fa-solid fa-magnifying-glass"></i>
                 <input type="text" id="city-search" placeholder="81 il ara..." autocomplete="off">
@@ -620,6 +723,22 @@
                 </div>
             </div>
 
+            <div class="section-title"><i class="fa-solid fa-compass"></i> Günlük Yaşam ve Ulaşım Notları</div>
+            <div class="life-notes-grid">
+                <div class="life-note-card">
+                    <div class="life-note-head"><i class="fa-solid fa-wind"></i> Rüzgar &amp; Hissedilen</div>
+                    <div class="life-note-text" id="life-wind">Veri bekleniyor...</div>
+                </div>
+                <div class="life-note-card">
+                    <div class="life-note-head"><i class="fa-solid fa-road"></i> Yol &amp; Görüş</div>
+                    <div class="life-note-text" id="life-road">Veri bekleniyor...</div>
+                </div>
+                <div class="life-note-card">
+                    <div class="life-note-head"><i class="fa-solid fa-shirt"></i> Giyim &amp; Yanına Al</div>
+                    <div class="life-note-text" id="life-cloth">Veri bekleniyor...</div>
+                </div>
+            </div>
+
             <div class="section-title"><i class="fa-solid fa-calendar-days"></i> 7 Günlük Tahmin (Harita İçin Gün Seçin)</div>
             <div class="forecast-container" id="forecast-container"></div>
 
@@ -638,12 +757,27 @@
     </main>
 
     <footer>
-        <div>Hava Cepte | Tasarım ve Altyapı <span>by SefaHere96</span></div>
-        <div class="footer-version">Sürüm 1.2.2261129</div>
+        <div>Hava Cepte Hava Durumu Sistemi | Tasarım ve Altyapı <span>by SefaHere96</span></div>
+        <div class="footer-version">Veri Sağlayıcı: Open-Meteo • Sürüm 1.2.2261129</div>
     </footer>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
+        function updateTurkeyClock() {
+            const clockEl = document.getElementById('tr-live-clock');
+            if (!clockEl) return;
+            const now = new Date();
+            const trTimeStr = now.toLocaleTimeString('tr-TR', {
+                timeZone: 'Europe/Istanbul',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            clockEl.textContent = trTimeStr;
+        }
+        updateTurkeyClock();
+        setInterval(updateTurkeyClock, 1000);
+
         let mapInstance = null;
         let baseTileLayer = null;
         let markersLayer = null;
@@ -794,6 +928,38 @@
             return { type: "none", count: 0, amountText: "Yağış yok" };
         }
 
+        function buildLifeNotes(code, temp, maxDay, minDay, wind, snowAmt, rainAmt, precip) {
+            const wSpeed = typeof wind === "number" && !Number.isNaN(wind) ? wind : 0;
+            let windText = `Rüzgar ${Math.round(wSpeed)} km/s ile sakin seyrediyor.`;
+            if (wSpeed >= 35) {
+                windText = `Kuvvetli rüzgar (${Math.round(wSpeed)} km/s) etkili; hava hissedilenden daha serin algılanabilir.`;
+            } else if (wSpeed >= 20 && temp <= 12) {
+                windText = `Orta kuvvette rüzgar (${Math.round(wSpeed)} km/s) serinlik hissini artırıyor.`;
+            }
+
+            let roadText = "Yol ve görüş koşulları genel olarak normal görünüyor.";
+            if (precip.type === "snow" || [66, 67].includes(code)) {
+                roadText = `Kar veya buzlanma ihtimali (${precip.amountText}); yüksek kesimler ve köprülerde kaygan zemin riskine dikkat.`;
+            } else if ([45, 48].includes(code)) {
+                roadText = "Sis / kırağı nedeniyle sabah ve gece saatlerinde görüş mesafesi azalabilir.";
+            } else if (precip.type === "rain" || [95, 96, 99].includes(code)) {
+                roadText = `Yağış (${precip.amountText}) nedeniyle ıslak zemin ve su birikintisi oluşabilir; takip mesafesini koruyun.`;
+            }
+
+            let clothText = "Mevsim normallerine uygun günlük kıyafet tercih edilebilir.";
+            if (precip.type === "snow" || minDay <= 0 || maxDay <= 6) {
+                clothText = `Soğuk hava (${minDay}°C / ${maxDay}°C); kalın mont/kaban ve katmanlı giyim önerilir.`;
+            } else if (precip.type === "rain") {
+                clothText = `Yağış bekleniyor (${precip.amountText}); yanınıza şemsiye veya su geçirmez üst almanız iyi olur.`;
+            } else if (maxDay >= 24) {
+                clothText = `Ilık/sıcak gün (${maxDay}°C); ince ve nefes alan giysiler uygun.`;
+            } else if (maxDay - minDay >= 10) {
+                clothText = `Gün içi sıcaklık farkı belirgin (${minDay}°C–${maxDay}°C); akşam serinliği için yanınıza hafif bir üst alın.`;
+            }
+
+            return { windText, roadText, clothText };
+        }
+
         function renderMapDateSelector() {
             const bar = document.getElementById('map-date-bar');
             let html = '';
@@ -884,6 +1050,11 @@
                 `NOAA (${dayInfo.fullLabel}): ${currentCityName} çevresinde sinoptik basınç ve nem rejimi ${weatherDesc.text.toLowerCase()} senaryosunu destekliyor.`;
             document.getElementById('text-icon').innerText =
                 `ICON (${dayInfo.fullLabel}): Yüksek çözünürlüklü yerel analiz ${currentCityName} için ${maxDay}°C / ${minDay}°C termal aralığını öngörüyor.`;
+
+            const lifeNotes = buildLifeNotes(code, temp, maxDay, minDay, wind, snowAmt, rainAmt, precip);
+            document.getElementById('life-wind').innerText = lifeNotes.windText;
+            document.getElementById('life-road').innerText = lifeNotes.roadText;
+            document.getElementById('life-cloth').innerText = lifeNotes.clothText;
 
             let forecastHtml = '';
             for (let i = 0; i < 7; i++) {
