@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hava Cepte Hava Durumu Sistemi - Model Bazlı Hava Analizi</title>
+    <title>Hava Cepte HDS - Model Bazlı Hava Analizi</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -177,7 +177,7 @@
 
         .brand-mobile-title {
             font-weight: 800;
-            font-size: 1.18rem;
+            font-size: 1.22rem;
             line-height: 1.15;
         }
 
@@ -321,6 +321,49 @@
             max-width: 760px;
             box-shadow: 0 30px 60px var(--shadow-color), inset 0 1px 0 rgba(255,255,255,0.1);
             transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        .city-risk-alerts {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .city-risk-alerts.has-alerts {
+            display: flex;
+        }
+
+        .red-alert-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(220, 38, 38, 0.2);
+            border: 1.5px solid rgba(248, 113, 113, 0.75);
+            color: #fecaca;
+            padding: 11px 16px;
+            border-radius: 16px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            box-shadow: 0 0 20px rgba(220, 38, 38, 0.28);
+        }
+
+        body.light-theme .red-alert-box {
+            background: rgba(220, 38, 38, 0.12);
+            border-color: rgba(220, 38, 38, 0.55);
+            color: #991b1b;
+        }
+
+        .alarm-blink-icon {
+            color: #ef4444;
+            font-size: 1.05rem;
+            animation: alarmBlink 0.9s infinite ease-in-out;
+            flex-shrink: 0;
+        }
+
+        @keyframes alarmBlink {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.2; transform: scale(1.18); }
         }
 
         .city-header {
@@ -685,6 +728,8 @@
 
     <main>
         <div class="weather-card animate-change" id="weather-card">
+            <div class="city-risk-alerts" id="city-risk-alerts"></div>
+
             <div class="city-header">
                 <div class="city-title">
                     <h1 id="selected-city">İstanbul</h1>
@@ -757,7 +802,7 @@
     </main>
 
     <footer>
-        <div>Hava Cepte Hava Durumu Sistemi | Tasarım ve Altyapı <span>by SefaHere96</span></div>
+        <div>Hava Cepte HDS | Tasarım ve Altyapı <span>by SefaHere96</span></div>
         <div class="footer-version">Veri Sağlayıcı: Open-Meteo • Sürüm 1.2.2261129</div>
     </footer>
 
@@ -789,6 +834,8 @@
 
         const snowCodes = new Set([71, 73, 75, 77, 85, 86]);
         const rainCodes = new Set([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99]);
+        const fogCodes = new Set([45, 48]);
+        const heavyFloodCodes = new Set([65, 82, 99]);
 
         function toggleTheme() {
             const body = document.body;
@@ -928,6 +975,45 @@
             return { type: "none", count: 0, amountText: "Yağış yok" };
         }
 
+        function renderCityRiskAlerts(cityName, code, rainAmt, precipAmt) {
+            const container = document.getElementById('city-risk-alerts');
+            if (!container) return;
+
+            const rVal = typeof rainAmt === "number" && !Number.isNaN(rainAmt) ? rainAmt : 0;
+            const pVal = typeof precipAmt === "number" && !Number.isNaN(precipAmt) ? precipAmt : 0;
+            const effectiveRain = Math.max(rVal, pVal);
+
+            const hasFogRisk = fogCodes.has(code);
+            const hasFloodRisk = heavyFloodCodes.has(code) || effectiveRain >= 18;
+
+            const alerts = [];
+            if (hasFogRisk) {
+                alerts.push(
+                    `<div class="red-alert-box">
+                        <i class="fa-solid fa-bell alarm-blink-icon"></i>
+                        <span>SİS UYARISI (${cityName}): Yoğun sis ve düşük görüş mesafesi riski bulunuyor.</span>
+                    </div>`
+                );
+            }
+            if (hasFloodRisk) {
+                const rainDetail = effectiveRain > 0 ? ` (${effectiveRain.toFixed(1)} mm yağış beklentisi)` : "";
+                alerts.push(
+                    `<div class="red-alert-box">
+                        <i class="fa-solid fa-bell alarm-blink-icon"></i>
+                        <span>SEL UYARISI (${cityName}): Kuvvetli yağış ve sel / su baskını riski${rainDetail}.</span>
+                    </div>`
+                );
+            }
+
+            if (alerts.length > 0) {
+                container.innerHTML = alerts.join('');
+                container.classList.add('has-alerts');
+            } else {
+                container.innerHTML = '';
+                container.classList.remove('has-alerts');
+            }
+        }
+
         function buildLifeNotes(code, temp, maxDay, minDay, wind, snowAmt, rainAmt, precip) {
             const wSpeed = typeof wind === "number" && !Number.isNaN(wind) ? wind : 0;
             let windText = `Rüzgar ${Math.round(wSpeed)} km/s ile sakin seyrediyor.`;
@@ -940,7 +1026,7 @@
             let roadText = "Yol ve görüş koşulları genel olarak normal görünüyor.";
             if (precip.type === "snow" || [66, 67].includes(code)) {
                 roadText = `Kar veya buzlanma ihtimali (${precip.amountText}); yüksek kesimler ve köprülerde kaygan zemin riskine dikkat.`;
-            } else if ([45, 48].includes(code)) {
+            } else if (fogCodes.has(code)) {
                 roadText = "Sis / kırağı nedeniyle sabah ve gece saatlerinde görüş mesafesi azalabilir.";
             } else if (precip.type === "rain" || [95, 96, 99].includes(code)) {
                 roadText = `Yağış (${precip.amountText}) nedeniyle ıslak zemin ve su birikintisi oluşabilir; takip mesafesini koruyun.`;
@@ -1029,6 +1115,8 @@
             const rainAmt = data.daily.rain_sum ? data.daily.rain_sum[idx] : 0;
             const precipAmt = data.daily.precipitation_sum ? data.daily.precipitation_sum[idx] : 0;
             const precip = classifyPrecipitation(code, snowAmt, rainAmt, precipAmt);
+
+            renderCityRiskAlerts(currentCityName, code, rainAmt, precipAmt);
 
             document.getElementById('selected-date-label').innerHTML =
                 `<i class="fa-solid fa-location-dot" style="color:var(--primary); margin-right:4px;"></i> Seçili Gün: <b>${dayInfo.fullLabel}</b>`;
