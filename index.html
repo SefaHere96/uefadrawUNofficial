@@ -9,7 +9,6 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>
         :root {
-            /* Varsayılan: Kapalı (Koyu) Tema */
             --bg-overlay: linear-gradient(rgba(8, 12, 24, 0.58), rgba(8, 12, 24, 0.88));
             --header-bg: rgba(11, 19, 38, 0.45);
             --glass-bg: rgba(11, 19, 38, 0.78);
@@ -32,7 +31,6 @@
         }
 
         body.light-theme {
-            /* Açık Tema Değişkenleri */
             --bg-overlay: linear-gradient(rgba(241, 245, 249, 0.78), rgba(226, 232, 240, 0.90));
             --header-bg: rgba(255, 255, 255, 0.65);
             --glass-bg: rgba(255, 255, 255, 0.84);
@@ -357,16 +355,25 @@
             padding: 14px 6px;
             text-align: center;
             transition: all 0.25s ease;
+            cursor: pointer;
+            user-select: none;
         }
 
         .forecast-day:hover {
-            background: rgba(56, 189, 248, 0.1);
-            border-color: rgba(56, 189, 248, 0.35);
+            background: rgba(56, 189, 248, 0.12);
+            border-color: rgba(56, 189, 248, 0.4);
             transform: translateY(-4px);
             box-shadow: 0 10px 20px var(--shadow-color);
         }
 
+        .forecast-day.selected-day {
+            background: rgba(56, 189, 248, 0.16);
+            border-color: var(--primary);
+            box-shadow: 0 0 16px var(--primary-glow);
+        }
+
         .forecast-day .day-name { font-size: 0.8rem; color: var(--text-muted); font-weight: 700; }
+        .forecast-day.selected-day .day-name { color: var(--primary); }
         .forecast-day .day-icon { font-size: 1.4rem; margin: 12px 0; color: var(--primary); filter: drop-shadow(0 0 8px var(--primary-glow)); }
         .forecast-day .day-desc { font-size: 0.7rem; color: var(--text-secondary); margin-bottom: 8px; min-height: 28px; display: flex; align-items: center; justify-content: center; line-height: 1.1; font-weight: 500; }
         .forecast-day .day-temp { font-size: 0.92rem; font-weight: 800; }
@@ -378,7 +385,7 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 8px;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
 
         .map-legend {
@@ -396,26 +403,46 @@
             gap: 6px;
         }
 
-        .legend-dot-snow {
-            width: 11px;
-            height: 11px;
-            border-radius: 50%;
-            background: #e0f2fe;
-            border: 2px solid #0284c7;
-            box-shadow: 0 0 8px #38bdf8;
+        .map-date-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            padding: 6px;
+            margin-bottom: 10px;
+            background: var(--tab-bg);
+            border: 1px solid var(--card-inner-border);
+            border-radius: 14px;
+            scrollbar-width: thin;
         }
 
-        .legend-dot-nosnow {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: #64748b;
-            opacity: 0.85;
+        .map-date-pill {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            padding: 7px 11px;
+            border-radius: 10px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .map-date-pill:hover {
+            color: var(--text-main);
+            background: rgba(56, 189, 248, 0.12);
+        }
+
+        .map-date-pill.active {
+            background: var(--primary);
+            color: var(--primary-text);
+            box-shadow: 0 0 14px var(--primary-glow);
         }
 
         #snow-map {
             width: 100%;
-            height: 310px;
+            height: 320px;
             border-radius: 20px;
             border: 1px solid var(--card-inner-border);
             overflow: hidden;
@@ -427,24 +454,52 @@
             filter: brightness(0.72) contrast(1.1) saturate(0.65);
         }
 
-        .snow-marker-badge {
-            background: #e0f2fe;
-            color: #0369a1;
-            border: 2px solid #0284c7;
-            border-radius: 999px;
-            padding: 2px 7px;
-            font-size: 11px;
+        .precip-cluster-badge {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            padding: 3px 7px;
+            border-radius: 12px;
+            font-size: 10px;
             font-weight: 800;
             white-space: nowrap;
-            box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
             transform: translate(-50%, -50%);
+            cursor: pointer;
+        }
+
+        .precip-cluster-badge.snow-badge {
+            background: rgba(224, 242, 254, 0.95);
+            color: #0369a1;
+            border: 1.5px solid #0284c7;
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.85);
+        }
+
+        .precip-cluster-badge.rain-badge {
+            background: rgba(219, 234, 254, 0.95);
+            color: #1d4ed8;
+            border: 1.5px solid #2563eb;
+            box-shadow: 0 0 14px rgba(59, 130, 246, 0.8);
+        }
+
+        .precip-icons-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            font-size: 11px;
+        }
+
+        .precip-city-label {
+            font-size: 9.5px;
+            line-height: 1.05;
         }
 
         .nosnow-marker-dot {
-            width: 10px;
-            height: 10px;
+            width: 9px;
+            height: 9px;
             border-radius: 50%;
-            background: rgba(148, 163, 184, 0.85);
+            background: rgba(148, 163, 184, 0.82);
             border: 1.5px solid rgba(255, 255, 255, 0.7);
             transform: translate(-50%, -50%);
         }
@@ -495,7 +550,7 @@
                 flex-shrink: 0;
                 scroll-snap-align: start;
             }
-            #snow-map { height: 260px; }
+            #snow-map { height: 270px; }
         }
     </style>
 </head>
@@ -528,7 +583,7 @@
             <div class="city-header">
                 <div class="city-title">
                     <h1 id="selected-city">İstanbul</h1>
-                    <p><i class="fa-solid fa-location-dot" style="color:var(--primary); margin-right:4px;"></i> Canlı Meteorolojik İstasyon</p>
+                    <p id="selected-date-label"><i class="fa-solid fa-location-dot" style="color:var(--primary); margin-right:4px;"></i> Canlı Meteorolojik İstasyon • Bugün</p>
                 </div>
                 <div class="current-temp-box">
                     <div class="current-temp" id="city-temp">--°C</div>
@@ -563,16 +618,19 @@
                 </div>
             </div>
 
-            <div class="section-title"><i class="fa-solid fa-calendar-days"></i> 7 Günlük Tahmin</div>
+            <div class="section-title"><i class="fa-solid fa-calendar-days"></i> 7 Günlük Tahmin (Harita İçin Gün Seçin)</div>
             <div class="forecast-container" id="forecast-container"></div>
 
             <div class="map-header-row">
-                <div class="section-title" style="margin-bottom:0;"><i class="fa-solid fa-snowflake"></i> Türkiye Kar Yağışı Haritası</div>
+                <div class="section-title" style="margin-bottom:0;"><i class="fa-solid fa-cloud-showers-heavy"></i> Türkiye Kar ve Yağmur Haritası</div>
                 <div class="map-legend">
-                    <span class="legend-item"><span class="legend-dot-snow"></span> Kar Var</span>
-                    <span class="legend-item"><span class="legend-dot-nosnow"></span> Kar Yok</span>
+                    <span class="legend-item"><i class="fa-solid fa-snowflake" style="color:#38bdf8;"></i> Kar (Yoğunluğa Göre)</span>
+                    <span class="legend-item"><i class="fa-solid fa-droplet" style="color:#3b82f6;"></i> Yağmur (Yoğunluğa Göre)</span>
+                    <span class="legend-item"><span class="nosnow-marker-dot" style="display:inline-block; transform:none;"></span> Yağış Yok</span>
                 </div>
             </div>
+
+            <div class="map-date-bar" id="map-date-bar"></div>
             <div id="snow-map"></div>
         </div>
     </main>
@@ -588,6 +646,14 @@
         let baseTileLayer = null;
         let markersLayer = null;
 
+        let currentCityName = "İstanbul";
+        let selectedDayIndex = 0; // 0..6 (7 günlük tahmin indeksi)
+        let selectedCityWeatherData = null;
+        let allCitiesDailyCache = null;
+
+        const snowCodes = new Set([71, 73, 75, 77, 85, 86]);
+        const rainCodes = new Set([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99]);
+
         function toggleTheme() {
             const body = document.body;
             const icon = document.getElementById('theme-icon');
@@ -600,6 +666,7 @@
                 icon.classList.remove('fa-moon');
                 icon.classList.add('fa-sun');
             }
+            updateMapTiles();
         }
 
         for (let i = 0; i < 35; i++) {
@@ -645,10 +712,14 @@
             "Kilis": {lat: 36.7184, lon: 37.1212}, "Osmaniye": {lat: 37.0742, lon: 36.2478}, "Düzce": {lat: 40.8438, lon: 31.1565}
         };
 
-        const snowCodes = new Set([71, 73, 75, 77, 85, 86]);
-
-        function isSnowing(weatherCode, snowfall) {
-            return snowCodes.has(weatherCode) || (typeof snowfall === "number" && snowfall > 0);
+        function getDayLabel(index) {
+            const days = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
+            const now = new Date();
+            const targetDate = new Date(now);
+            targetDate.setDate(now.getDate() + index);
+            const dayName = index === 0 ? "Bugün" : days[targetDate.getDay()];
+            const dateStr = targetDate.toLocaleDateString("tr-TR", { day: "2-digit", month: "short" });
+            return { dayName, dateStr, fullLabel: `${dayName} (${dateStr})` };
         }
 
         function getWeatherDescription(code) {
@@ -683,7 +754,216 @@
             return map[code] || {text: "Parçalı Bulutlu", icon: "fa-cloud", color: "#94a3b8"};
         }
 
-        async function initAndLoadSnowMap() {
+        // Yoğunluğa göre 1..5 arası ikon sayısı hesaplar
+        function getIntensityCount(amount, code, isSnow) {
+            const val = typeof amount === "number" && !Number.isNaN(amount) ? amount : 0;
+            let count = 1;
+
+            if (isSnow) {
+                if (val >= 15 || code === 75 || code === 86) count = 5;
+                else if (val >= 8 || code === 73) count = 4;
+                else if (val >= 4) count = 3;
+                else if (val >= 1 || code === 71 || code === 85) count = 2;
+                else count = 1;
+            } else {
+                if (val >= 20 || code === 65 || code === 82 || code === 99) count = 5;
+                else if (val >= 10 || code === 63 || code === 81 || code === 95) count = 4;
+                else if (val >= 5) count = 3;
+                else if (val >= 1.5 || code === 61 || code === 80) count = 2;
+                else count = 1;
+            }
+            return count;
+        }
+
+        function classifyPrecipitation(code, snowAmount, rainAmount, precipAmount) {
+            const sVal = typeof snowAmount === "number" && !Number.isNaN(snowAmount) ? snowAmount : 0;
+            const rVal = typeof rainAmount === "number" && !Number.isNaN(rainAmount) ? rainAmount : 0;
+            const pVal = typeof precipAmount === "number" && !Number.isNaN(precipAmount) ? precipAmount : 0;
+
+            if (snowCodes.has(code) || sVal > 0.1) {
+                const amt = sVal > 0 ? sVal : pVal;
+                return {
+                    type: "snow",
+                    count: getIntensityCount(amt, code, true),
+                    amountText: sVal > 0 ? `${sVal.toFixed(1)} cm kar` : "Karlı"
+                };
+            }
+
+            if (rainCodes.has(code) || rVal > 0.2) {
+                const amt = rVal > 0 ? rVal : pVal;
+                return {
+                    type: "rain",
+                    count: getIntensityCount(amt, code, false),
+                    amountText: rVal > 0 ? `${rVal.toFixed(1)} mm yağmur` : "Yağmurlu"
+                };
+            }
+
+            return { type: "none", count: 0, amountText: "Yağış yok" };
+        }
+
+        function renderMapDateSelector() {
+            const bar = document.getElementById('map-date-bar');
+            let html = '';
+            for (let i = 0; i < 7; i++) {
+                const info = getDayLabel(i);
+                const activeClass = i === selectedDayIndex ? 'active' : '';
+                html += `<button type="button" class="map-date-pill ${activeClass}" onclick="selectDay(${i})">${info.fullLabel}</button>`;
+            }
+            bar.innerHTML = html;
+        }
+
+        function updateMapTiles() {
+            if (!mapInstance) return;
+            if (baseTileLayer) {
+                mapInstance.removeLayer(baseTileLayer);
+            }
+            const isLight = document.body.classList.contains('light-theme');
+            const tileUrl = isLight
+                ? 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'
+                : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+            baseTileLayer = L.tileLayer(tileUrl, {
+                attribution: '&copy; OpenStreetMap &copy; CARTO',
+                maxZoom: 18
+            }).addTo(mapInstance);
+        }
+
+        function renderCityDetailsForSelectedDay() {
+            if (!selectedCityWeatherData) return;
+            const data = selectedCityWeatherData;
+            const idx = selectedDayIndex;
+            const dayInfo = getDayLabel(idx);
+
+            const code = idx === 0 && data.current
+                ? data.current.weather_code
+                : data.daily.weather_code[idx];
+
+            const temp = idx === 0 && data.current
+                ? Math.round(data.current.temperature_2m)
+                : Math.round(data.daily.temperature_2m_max[idx]);
+
+            const wind = idx === 0 && data.current
+                ? data.current.wind_speed_10m
+                : (data.daily.wind_speed_10m_max ? data.daily.wind_speed_10m_max[idx] : 12);
+
+            const maxDay = Math.round(data.daily.temperature_2m_max[idx]);
+            const minDay = Math.round(data.daily.temperature_2m_min[idx]);
+            const weatherDesc = getWeatherDescription(code);
+
+            const snowAmt = data.daily.snowfall_sum ? data.daily.snowfall_sum[idx] : 0;
+            const rainAmt = data.daily.rain_sum ? data.daily.rain_sum[idx] : 0;
+            const precipAmt = data.daily.precipitation_sum ? data.daily.precipitation_sum[idx] : 0;
+            const precip = classifyPrecipitation(code, snowAmt, rainAmt, precipAmt);
+
+            document.getElementById('selected-date-label').innerHTML =
+                `<i class="fa-solid fa-location-dot" style="color:var(--primary); margin-right:4px;"></i> Seçili Gün: <b>${dayInfo.fullLabel}</b>`;
+            document.getElementById('city-temp').innerText = temp + "°C";
+            document.getElementById('city-condition').innerHTML =
+                `<i class="fa-solid ${weatherDesc.icon}" style="color:${weatherDesc.color}"></i> ${weatherDesc.text}`;
+
+            const precipNote = precip.type === "snow"
+                ? `Kar yoğunluğu: ${precip.amountText} (${precip.count} kar simgesi).`
+                : precip.type === "rain"
+                    ? `Yağmur yoğunluğu: ${precip.amountText} (${precip.count} yağmur simgesi).`
+                    : "Belirgin kar veya yağmur beklentisi bulunmuyor.";
+
+            document.getElementById('text-ecmwf').innerText =
+                `ECMWF (${dayInfo.fullLabel}): ${currentCityName} için ${weatherDesc.text.toLowerCase()} bekleniyor; gün içi en yüksek ${maxDay}°C, en düşük ${minDay}°C.`;
+            document.getElementById('text-gfs').innerText =
+                `HavaCepteAI (${dayInfo.fullLabel}): ${currentCityName} hattında sıcaklık ${temp}°C, rüzgar ${wind} km/s civarında. ${precipNote}`;
+            document.getElementById('text-noaa').innerText =
+                `NOAA (${dayInfo.fullLabel}): ${currentCityName} çevresinde sinoptik basınç ve nem rejimi ${weatherDesc.text.toLowerCase()} senaryosunu destekliyor.`;
+            document.getElementById('text-icon').innerText =
+                `ICON (${dayInfo.fullLabel}): Yüksek çözünürlüklü yerel analiz ${currentCityName} için ${maxDay}°C / ${minDay}°C termal aralığını öngörüyor.`;
+
+            let forecastHtml = '';
+            for (let i = 0; i < 7; i++) {
+                const dInfo = getDayLabel(i);
+                const max = Math.round(data.daily.temperature_2m_max[i]);
+                const min = Math.round(data.daily.temperature_2m_min[i]);
+                const wInfo = getWeatherDescription(data.daily.weather_code[i]);
+                const selectedClass = i === selectedDayIndex ? 'selected-day' : '';
+                forecastHtml += `
+                    <div class="forecast-day ${selectedClass}" onclick="selectDay(${i})">
+                        <div class="day-name">${dInfo.dayName}</div>
+                        <div class="day-icon" style="color:${wInfo.color}"><i class="fa-solid ${wInfo.icon}"></i></div>
+                        <div class="day-desc">${wInfo.text}</div>
+                        <div class="day-temp">${max}°<span>${min}°</span></div>
+                    </div>`;
+            }
+            document.getElementById('forecast-container').innerHTML = forecastHtml;
+        }
+
+        function renderAllCitiesMapMarkers() {
+            if (!mapInstance || !markersLayer || !allCitiesDailyCache) return;
+            markersLayer.clearLayers();
+
+            const cityNames = Object.keys(cities);
+            const idx = selectedDayIndex;
+
+            cityNames.forEach((name, i) => {
+                const entry = allCitiesDailyCache[i];
+                const coord = cities[name];
+                if (!entry || !entry.daily) return;
+
+                const code = entry.daily.weather_code[idx];
+                const maxTemp = Math.round(entry.daily.temperature_2m_max[idx]);
+                const snowAmt = entry.daily.snowfall_sum ? entry.daily.snowfall_sum[idx] : 0;
+                const rainAmt = entry.daily.rain_sum ? entry.daily.rain_sum[idx] : 0;
+                const precipAmt = entry.daily.precipitation_sum ? entry.daily.precipitation_sum[idx] : 0;
+
+                const precip = classifyPrecipitation(code, snowAmt, rainAmt, precipAmt);
+                const desc = getWeatherDescription(code).text;
+
+                let icon;
+                if (precip.type === "snow") {
+                    const iconsHtml = Array.from({ length: precip.count })
+                        .map(() => `<i class="fa-solid fa-snowflake"></i>`)
+                        .join('');
+                    icon = L.divIcon({
+                        className: '',
+                        html: `<div class="precip-cluster-badge snow-badge">
+                                   <div class="precip-icons-row">${iconsHtml}</div>
+                                   <div class="precip-city-label">${name} ${maxTemp}°</div>
+                               </div>`,
+                        iconSize: [0, 0]
+                    });
+                } else if (precip.type === "rain") {
+                    const iconsHtml = Array.from({ length: precip.count })
+                        .map(() => `<i class="fa-solid fa-droplet"></i>`)
+                        .join('');
+                    icon = L.divIcon({
+                        className: '',
+                        html: `<div class="precip-cluster-badge rain-badge">
+                                   <div class="precip-icons-row">${iconsHtml}</div>
+                                   <div class="precip-city-label">${name} ${maxTemp}°</div>
+                               </div>`,
+                        iconSize: [0, 0]
+                    });
+                } else {
+                    icon = L.divIcon({
+                        className: '',
+                        html: `<div class="nosnow-marker-dot"></div>`,
+                        iconSize: [0, 0]
+                    });
+                }
+
+                const marker = L.marker([coord.lat, coord.lon], { icon })
+                    .bindPopup(
+                        `<strong>${name}</strong> (${getDayLabel(idx).fullLabel})<br>` +
+                        `${maxTemp}°C • ${desc}<br>` +
+                        `Durum: <b>${precip.amountText}</b>`
+                    );
+
+                marker.on('click', () => {
+                    document.getElementById('city-search').value = name;
+                    fetchWeather(name);
+                });
+
+                marker.addTo(markersLayer);
+            });
+        }
+
+        async function loadAllCitiesPrecipData() {
             if (!mapInstance) {
                 mapInstance = L.map('snow-map', {
                     center: [39.0, 35.0],
@@ -691,11 +971,13 @@
                     minZoom: 4,
                     maxZoom: 10
                 });
-                baseTileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    attribution: '&copy; OpenStreetMap katkıcıları',
-                    maxZoom: 18
-                }).addTo(mapInstance);
+                updateMapTiles();
                 markersLayer = L.layerGroup().addTo(mapInstance);
+            }
+
+            if (allCitiesDailyCache) {
+                renderAllCitiesMapMarkers();
+                return;
             }
 
             const cityNames = Object.keys(cities);
@@ -703,44 +985,22 @@
             const lons = cityNames.map(c => cities[c].lon).join(',');
 
             try {
-                const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,weather_code,snowfall&timezone=auto`;
+                const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&daily=weather_code,temperature_2m_max,snowfall_sum,rain_sum,precipitation_sum&timezone=auto`;
                 const res = await fetch(url);
                 const listData = await res.json();
-                const items = Array.isArray(listData) ? listData : [listData];
-
-                markersLayer.clearLayers();
-
-                items.forEach((entry, idx) => {
-                    const name = cityNames[idx];
-                    const coord = cities[name];
-                    const cur = entry && entry.current ? entry.current : null;
-                    if (!cur) return;
-
-                    const snowActive = isSnowing(cur.weather_code, cur.snowfall);
-                    const temp = Math.round(cur.temperature_2m);
-                    const desc = getWeatherDescription(cur.weather_code).text;
-
-                    const icon = L.divIcon({
-                        className: '',
-                        html: snowActive
-                            ? `<div class="snow-marker-badge"><i class="fa-solid fa-snowflake"></i> ${name} ${temp}°</div>`
-                            : `<div class="nosnow-marker-dot"></div>`,
-                        iconSize: [0, 0]
-                    });
-
-                    const marker = L.marker([coord.lat, coord.lon], { icon })
-                        .bindPopup(`<strong>${name}</strong><br>${temp}°C • ${desc}<br>Durum: <b>${snowActive ? "Kar Yağışı Var" : "Kar Yok"}</b>`);
-
-                    marker.on('click', () => {
-                        document.getElementById('city-search').value = name;
-                        fetchWeather(name);
-                    });
-
-                    marker.addTo(markersLayer);
-                });
+                allCitiesDailyCache = Array.isArray(listData) ? listData : [listData];
+                renderAllCitiesMapMarkers();
             } catch (err) {
                 console.error("Harita verisi alınamadı:", err);
             }
+        }
+
+        function selectDay(dayIdx) {
+            if (dayIdx < 0 || dayIdx > 6) return;
+            selectedDayIndex = dayIdx;
+            renderMapDateSelector();
+            renderCityDetailsForSelectedDay();
+            renderAllCitiesMapMarkers();
         }
 
         async function fetchWeather(cityName) {
@@ -750,44 +1010,18 @@
             card.classList.add('animate-change');
 
             const city = cities[cityName] || cities["İstanbul"];
-            document.getElementById('selected-city').innerText = cityName;
+            currentCityName = cities[cityName] ? cityName : "İstanbul";
+            document.getElementById('selected-city').innerText = currentCityName;
+
             try {
-                const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,weather_code,wind_speed_10m,snowfall&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`);
-                const data = await res.json();
-                const temp = Math.round(data.current.temperature_2m);
-                const wind = data.current.wind_speed_10m;
-                const maxToday = Math.round(data.daily.temperature_2m_max[0]);
-                const minToday = Math.round(data.daily.temperature_2m_min[0]);
-                const info = getWeatherDescription(data.current.weather_code);
-                const snowStatusText = isSnowing(data.current.weather_code, data.current.snowfall)
-                    ? "Aktif kar yağışı sinyali tespit edildi."
-                    : "Şu an kar yağışı beklenmiyor.";
-
-                document.getElementById('city-temp').innerText = temp + "°C";
-                document.getElementById('city-condition').innerHTML = `<i class="fa-solid ${info.icon}" style="color:${info.color}"></i> ${info.text}`;
-
-                document.getElementById('text-ecmwf').innerText = `Avrupa Orta Vadeli Tahmin Merkezi (ECMWF) verilerine göre ${cityName} genelinde ${info.text.toLowerCase()} hakim. Gün içerisinde en yüksek ${maxToday}°C, gece en düşük ${minToday}°C seviyeleri öngörülüyor.`;
-                document.getElementById('text-gfs').innerText = `HavaCepteAI yapay zeka sentezine göre ${cityName} hattında anlık sıcaklık ${temp}°C, rüzgar hızı ise ${wind} km/s bandında seyrediyor. ${snowStatusText}`;
-                document.getElementById('text-noaa').innerText = `NOAA küresel atmosferik modellemesi, ${cityName} çevresindeki üst seviye akımların mevsim normalleriyle uyumlu olduğunu ve ${info.text.toLowerCase()} koşullarının korunacağını raporluyor.`;
-                document.getElementById('text-icon').innerText = `Alman Meteoroloji Servisi (ICON) yüksek çözünürlüklü yerel ızgara verileri, ${cityName} merkezinde ${temp}°C termal denge ve ${wind} km/s yüzey rüzgarı öngörüsünü doğruluyor.`;
-
-                let html = '';
-                const days = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
-                const today = new Date().getDay();
-                for (let i = 0; i < 7; i++) {
-                    const dName = i === 0 ? "Bugün" : days[(today + i) % 7];
-                    const max = Math.round(data.daily.temperature_2m_max[i]);
-                    const min = Math.round(data.daily.temperature_2m_min[i]);
-                    const dInfo = getWeatherDescription(data.daily.weather_code[i]);
-                    html += `
-                        <div class="forecast-day">
-                            <div class="day-name">${dName}</div>
-                            <div class="day-icon" style="color:${dInfo.color}"><i class="fa-solid ${dInfo.icon}"></i></div>
-                            <div class="day-desc">${dInfo.text}</div>
-                            <div class="day-temp">${max}°<span>${min}°</span></div>
-                        </div>`;
-                }
-                document.getElementById('forecast-container').innerHTML = html;
+                const res = await fetch(
+                    `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}` +
+                    `&current=temperature_2m,weather_code,wind_speed_10m` +
+                    `&daily=weather_code,temperature_2m_max,temperature_2m_min,wind_speed_10m_max,snowfall_sum,rain_sum,precipitation_sum` +
+                    `&timezone=auto`
+                );
+                selectedCityWeatherData = await res.json();
+                renderCityDetailsForSelectedDay();
 
                 if (mapInstance) {
                     mapInstance.panTo([city.lat, city.lon]);
@@ -828,8 +1062,9 @@
             }
         });
 
+        renderMapDateSelector();
         fetchWeather("İstanbul");
-        initAndLoadSnowMap();
+        loadAllCitiesPrecipData();
     </script>
 </body>
 </html>
